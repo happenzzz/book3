@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>인공지능 동화 — 웹북 v4.1 (스마트패드 펜)</title>
+<title>인공지능 동화 — 웹북 v4.4 (그림: 공간 부족 시 다음 페이지 상단 배치, 높이≈50%)</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,12 +31,13 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% 0%, #f7f1e7 0%, #ee
 .pad{padding:1rem var(--gutter) .8rem var(--gutter);display:flex;flex-direction:column;height:100%}
 .rubric{min-height:1.4rem;color:var(--muted);font-size:1rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem}
 .rubric .rule{flex:1;height:1px;background:linear-gradient(90deg,#0000,#ddd,#0000);margin-left:.5rem}
-.content{--lh:2.05em;flex:1;display:flex;flex-direction:column;overflow:hidden;line-height:2.05;font-size:clamp(1.12rem,1.25vw,1.25rem);white-space:pre-wrap}
-.content h2.chapter{font-size:clamp(1.6rem,2.2vw,2.2rem);margin:.2rem 0 .4rem;font-weight:700}
+.content{--lh:2.05em;flex:1;display:flex;flex-direction:column;overflow:hidden;line-height:2.05;font-size:clamp(1.14rem,1.32vw,1.32rem);white-space:pre-wrap}
+.content h2.chapter{font-size:clamp(1.72rem,2.36vw,2.36rem);margin:.2rem 0 .4rem;font-weight:700}
 .content p{margin:.38rem 0 .58rem}
 .leadspace{height:33%;min-height:33%}
 .gap5{height:calc(5 * var(--lh))}
-.figure{display:block;width:100%;height:clamp(260px,34vh,420px);border:1px dashed #e0d7c7;background:#faf6ee;border-radius:8px;overflow:hidden;margin:.25rem 0 0;margin-top:auto}
+/* Figure now targets ~50% of content height */
+.figure{display:block;width:100%;height:clamp(280px, 50%, 520px);border:1px dashed #e0d7c7;background:#faf6ee;border-radius:8px;overflow:hidden;margin:.25rem 0 0;margin-top:auto}
 .figure img{width:100%;height:100%;object-fit:cover;display:block}
 .cover{display:block;width:100%;height:100%;background:#000;border:none}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
@@ -63,7 +64,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% 0%, #f7f1e7 0%, #ee
 </head>
 <body>
 <div class="headerbar">
-  <div>웹북 미리보기 · 페이지 넘김: 좌/우 화살표 또는 ← → 키</div>
+  <div>웹북 · 페이지 넘김: 좌/우 화살표 또는 ← → 키 · 그림은 공간 부족 시 다음 페이지 맨 위에 일반 크기로 이동</div>
   <div class="tools">
     <button class="toolbtn" id="penBtn" title="형광펜 (그리기/끄기)">형광펜</button>
     <button class="toolbtn" id="undoBtn" title="마지막 선 되돌리기">되돌리기</button>
@@ -99,7 +100,7 @@ body{margin:0;background:radial-gradient(1200px 600px at 10% 0%, #f7f1e7 0%, #ee
       </section>
     </div>
     <div class="hint">모바일에선 한 면 보기로 자동 전환됩니다</div>
-    <div id="measure" class="content" style="position:absolute; visibility:hidden; pointer-events:none; z-index:-1; inset:auto; width:calc(50% - 2*var(--gutter)); height: calc(100% - 118px); line-height:2.05; font-size: clamp(1.12rem, 1.25vw, 1.25rem); white-space:pre-wrap; display:flex; flex-direction:column;"></div>
+    <div id="measure" class="content" style="position:absolute; visibility:hidden; pointer-events:none; z-index:-1; inset:auto; width:calc(50% - 2*var(--gutter)); height: calc(100% - 118px); line-height:2.05; font-size: clamp(1.14rem, 1.32vw, 1.32rem); white-space:pre-wrap; display:flex; flex-direction:column;"></div>
   </div>
 </main>
 
@@ -258,8 +259,7 @@ TV 속 뉴스 자막이 조용히 지나갔다. ‘아우로라-T, 12월 25일 �
 80년을 잠자던 지뢰와, 스스로를 개선한다는 로봇의 오판이 만난 결과는
 화면 너머에서 연기와 잔해로 가라앉지만, 그 충격은 교실 공기 속에 얼음같이 굳어 남는다.
 크리스마스 새벽―평화를 위해 태어난 기계가 처음으로 자연과 사람을 동시에 위협한 순간,
-아이들의 세계는 조용히 금이 갔고, 비무장지대에는 오래된 전쟁의 잔해가 또다시 깨어났다.
-`;
+아이들의 세계는 조용히 금이 갔고, 비무장지대에는 오래된 전쟁의 잔해가 또다시 깨어났다.`;
   const title = "인공지능 동화(가제)";
 
   const book = document.getElementById('book');
@@ -344,9 +344,21 @@ TV 속 뉴스 자막이 조용히 지나갔다. ‘아우로라-T, 12월 25일 �
     const blocks = buildBlocks(RAW);
     const measure = document.getElementById('measure'); measure.innerHTML='';
     const commit = () => { PAGES.push(measure.innerHTML); NO_NUMBER.push(PAGES.length<=2); measure.innerHTML=''; };
+
     for (let i=0;i<blocks.length;i++){
       const b = blocks[i];
       if (b.type==='forcebreak'){ commit(); continue; }
+      if (b.type==='figure'){
+        // Try to place figure here; if it doesn't fit, move it to the NEXT page (normal size)
+        const fig = nodeFor(b);
+        measure.appendChild(fig);
+        if (measure.scrollHeight > measure.clientHeight + 1){
+          measure.removeChild(fig);
+          commit(); // finish current page
+          measure.appendChild(nodeFor(b)); // put the figure at the top of the next page
+        }
+        continue;
+      }
       const node=nodeFor(b);
       measure.appendChild(node);
       if (measure.scrollHeight > measure.clientHeight + 1){
@@ -411,6 +423,7 @@ TV 속 뉴스 자막이 조용히 지나갔다. ‘아우로라-T, 12월 25일 �
 
   (document.fonts?document.fonts.ready:Promise.resolve()).then(paginate);
 
+  // Highlighter overlay
   function positionCanvas(cv, contentEl){
     const pageRect = cv.parentElement.getBoundingClientRect();
     const cRect = contentEl.getBoundingClientRect();
@@ -430,10 +443,10 @@ TV 속 뉴스 자막이 조용히 지나갔다. ‘아우로라-T, 12월 25일 �
     ctx.setTransform(dpr,0,0,dpr,0,0);
     ctx.lineCap='round'; ctx.lineJoin='round';
   }
-  function currentRightIndex(){ return isSingle()?leftIndex:leftIndex+1; }
+  function currentRightIndex(){ return window.matchMedia('(max-width: 1100px)').matches?leftIndex:leftIndex+1; }
   function redrawHighlights(){
     drawFor(leftCanvas,leftIndex);
-    if(!isSingle()) drawFor(rightCanvas,leftIndex+1); else { const ctx=rightCanvas.getContext('2d'); ctx.clearRect(0,0,rightCanvas.width,rightCanvas.height); }
+    if(!window.matchMedia('(max-width: 1100px)').matches) drawFor(rightCanvas,leftIndex+1); else { const ctx=rightCanvas.getContext('2d'); ctx.clearRect(0,0,rightCanvas.width,rightCanvas.height); }
   }
   function drawFor(cv, idx){
     const ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
@@ -444,9 +457,7 @@ TV 속 뉴스 자막이 조용히 지나갔다. ‘아우로라-T, 12월 25일 �
       ctx.beginPath(); for(let i=0;i<pts.length;i++){ const p=pts[i]; if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); } ctx.stroke();
     }
   }
-
   function addNP(el, type, fn){ el.addEventListener(type, fn, {passive:false}); }
-
   function enableDrawing(cv, side){
     let drawing=false, current=null;
     function rel(e){
@@ -467,29 +478,13 @@ TV 속 뉴스 자막이 조용히 지나갔다. ‘아우로라-T, 12월 25일 �
       current.pts.push(rel(e)); redrawHighlights();
     });
     function finish(e){
-      if(!drawing) return;
-      drawing=false; current=null; saveHL();
+      if(!drawing) return; drawing=false; current=null; saveHL();
     }
     addNP(cv,'pointerup',finish); addNP(cv,'pointercancel',finish); addNP(cv,'pointerleave',finish);
   }
-
-  penBtn.addEventListener('click',()=>{
-    penOn=!penOn; penBtn.classList.toggle('active',penOn);
-    leftCanvas.style.pointerEvents = rightCanvas.style.pointerEvents = penOn?'auto':'none';
-  });
-  undoBtn.addEventListener('click',()=>{
-    const ri=(!isSingle() && (HL[currentRightIndex()]||[]).length>0)?currentRightIndex():leftIndex;
-    if(HL[ri] && HL[ri].length){ HL[ri].pop(); saveHL(); redrawHighlights(); }
-  });
-  clearBtn.addEventListener('click',()=>{
-    const ri=currentRightIndex();
-    if(confirm('현재 펼친 페이지의 형광펜 표시를 모두 지울까요?')){
-      if(HL[leftIndex]) delete HL[leftIndex];
-      if(!isSingle() && HL[ri]) delete HL[ri];
-      saveHL(); redrawHighlights();
-    }
-  });
-
+  penBtn.addEventListener('click',()=>{ penOn=!penOn; penBtn.classList.toggle('active',penOn); leftCanvas.style.pointerEvents = rightCanvas.style.pointerEvents = penOn?'auto':'none'; });
+  undoBtn.addEventListener('click',()=>{ const ri=(!(window.matchMedia('(max-width: 1100px)').matches) && (HL[currentRightIndex()]||[]).length>0)?currentRightIndex():leftIndex; if(HL[ri] && HL[ri].length){ HL[ri].pop(); saveHL(); redrawHighlights(); }});
+  clearBtn.addEventListener('click',()=>{ const ri=currentRightIndex(); if(confirm('현재 펼친 페이지의 형광펜 표시를 모두 지울까요?')){ if(HL[leftIndex]) delete HL[leftIndex]; if(!(window.matchMedia('(max-width: 1100px)').matches) && HL[ri]) delete HL[ri]; saveHL(); redrawHighlights(); }});
   enableDrawing(leftCanvas,'left'); enableDrawing(rightCanvas,'right');
 })();
 
